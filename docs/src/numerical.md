@@ -15,24 +15,24 @@ For some $\omega_0 \in \mathrm{U}$, some $\varepsilon_0>0$ and $\varepsilon>0$ s
 ```math
 \begin{equation*}
 \begin{array}{lcl}
-     \text{minimize}&  & \phi(x(0),x(T)) + \varepsilon_0 \displaystyle\int_0^T v^2(t) \, \mathrm{d}t + \displaystyle\int_0^T (1- \Psi_{\varepsilon}(x(t)))\|u(t)-\omega_0\|_{\R^m}^2 \, \mathrm{d}t,\\[10pt]
-     \text{subject to}& &  (x,\lambda,u,v) \in \mathrm{AC}([0,T],\R^n) \times \mathrm{AC}([0,T],\R^m) \times \mathrm{L}^\infty([0,T],\R^m)\times \mathrm{L}^\infty([0,T],\R), \\[2pt]
+     \text{minimize}&  & \phi(x(0),x(T)) + \varepsilon_0 \displaystyle\int_0^T v^2(t) \, \mathrm{d}t + \displaystyle\int_0^T (1- \Psi_{\varepsilon}(x(t)))\|u(t)-\omega_0\|_{\mathbf{R}^m}^2 \, \mathrm{d}t,\\[10pt]
+     \text{subject to}& &  (x,\lambda,u,v) \in \mathrm{AC}([0,T],\mathbf{R}^n) \times \mathrm{AC}([0,T],\mathbf{R}^m) \times \mathrm{L}^\infty([0,T],\mathbf{R}^m)\times \mathrm{L}^\infty([0,T],\mathbf{R}), \\[2pt]
      & & \dot{x}(t) = \Psi_{\varepsilon}(x(t)) f(x(t),u(t)) + (1-\Psi_{\varepsilon}(x(t))) f(x(t),\lambda(t)), \quad \text{a.e.\ } t\in [0,T], \\[2pt]
      & & \dot{\lambda}(t) =\Psi_{\varepsilon}(x(t))v(t), \quad \text{a.e.\ } t\in [0,T], \\[2pt]
      &  & g(x(0),x(T)) \in \mathrm{S}, \\[2pt]
      &  & \lambda(t)   \in \mathrm{U}, \quad \text{a.e.\ } t\in [0,T],\\[2pt]
-     &  & (u(t),v(t)) \in  \mathrm{U} \times \R , \quad \text{a.e.\ } t\in [0,T],
+     &  & (u(t),v(t)) \in  \mathrm{U} \times \mathbf{R} , \quad \text{a.e.\ } t\in [0,T],
      \end{array}
 \end{equation*}
 ```
 
-where $\Psi_{\epsilon} : \R^n \to \R$ is the regularization of the characteristic function of $\cup_{q_j = 1} \overline{X_j}$ given by
+where $\Psi_{\epsilon} : \mathbf{R}^n \to \mathbf{R}$ is the regularization of the characteristic function of $\cup_{q_j = 1} \overline{X_j}$ given by
 
 ```math
 \Psi_{\varepsilon}(x) := \sum_{q_j = 1} e^{-\frac{1}{2 \varepsilon} \mathrm{d}^2_{j}(x)},
 ```
 
-for all $x\in \R^n$, where $\mathrm{d}_{j}: \R^n \to \R$ stands for the distance function to the set $\overline{X_j}$ defined by $\mathrm{d}_{j}(x) := \inf_{y \in \overline{X_j}} \|x-y\|_{\R^n}$ for all $x\in \R^n$ and every $j \in \mathcal{J}$.
+for all $x\in \mathbf{R}^n$, where $\mathrm{d}_{j}: \mathbf{R}^n \to \mathbf{R}$ stands for the distance function to the set $\overline{X_j}$ defined by $\mathrm{d}_{j}(x) := \inf_{y \in \overline{X_j}} \|x-y\|_{\mathbf{R}^n}$ for all $x\in \mathbf{R}^n$ and every $j \in \mathscr{J}$.
 
 ## Indirect method
 
@@ -43,25 +43,25 @@ In the setting of the present paper (including control regions and loss control 
 - **Hamiltonian flows in control regions** We recall that the Hamiltonian $H$ associated with the optimal control problem given above is defined by
 
 ```math
-H(x,u,p) := \langle  p, f(x,u)\rangle_{\R^n},
+H(x,u,p) := \langle  p, f(x,u)\rangle_{\mathbf{R}^n},
 ```
 
-for all $(x,u,p)\in \mathbb{R}^n \times \mathbb{R}^m \times \mathbb{R}^n$. Using the theorem given above and more specifically the Hamiltonian maximization condition, we obtain an expression of the control $u^*$ which can generate a sequence of arcs. Then it remains to define a **pseudo-Hamiltonian** (the pseudo-Hamiltonian stands for the Hamiltonian flow associated with each arc). Finally we define the flow associated with each arc, which allows the resolution of the boundary value problem on a time interval satisfied by the pair $(x^*,p)$ with an initial condition.
+for all $(x,u,p)\in \mathbf{R}^n \times \mathbf{R}^m \times \mathbf{R}^n$. Using the theorem given above and more specifically the Hamiltonian maximization condition, we obtain an expression of the control $u^*$ which can generate a sequence of arcs. Then it remains to define a **pseudo-Hamiltonian** (the pseudo-Hamiltonian stands for the Hamiltonian flow associated with each arc). Finally we define the flow associated with each arc, which allows the resolution of the boundary value problem on a time interval satisfied by the pair $(x^*,p)$ with an initial condition.
 
 - **Hamiltonian flows in loss control regions** Recall that, in loss control regions, $u^*$ satisfies an averaged Hamiltonian gradient condition (see Theorem above). Here, the difficulty lies in the fact that this condition is given in an integral and implicit form. Therefore, to overcome this difficulty, we first introduce new states $\lambda$ and $y$. First, the state $\lambda$ comes from the augmentation technique (we refer to [^3] for more details) to handle the constant value $u^*_k$, so it satisfies the dynamics $\dot{\lambda}(t)=0$ and the initial condition $\lambda(\tau^*_{k-1}) = u^*_k$. Second, the state $y$ satisfies $\dot{y}(t) = 0$ and $y(\tau^*_{k-1})=0$ (and thus $y=0$). Now we define the new Hamiltonian $\tilde{H}$ as follows:
 
 ```math
-\tilde{H}(x,u,y,p) := H(x,u,p) - y \nabla_{u} H(x,u,p) = \langle  p, f(x,u)\rangle_{\R^n} - y \nabla_{u} H(x,u,p),
+\tilde{H}(x,u,y,p) := H(x,u,p) - y \nabla_{u} H(x,u,p) = \langle  p, f(x,u)\rangle_{\mathbf{R}^n} - y \nabla_{u} H(x,u,p),
 ```
 
-for all $(x,u,y,p)\in \mathbb{R}^n \times \mathbb{R}^m \times \R \times \mathbb{R}^n$.
+for all $(x,u,y,p)\in \mathbf{R}^n \times \mathbf{R}^m \times \mathbf{R} \times \mathbf{R}^n$.
 It is important to note that, since $y=0$, we recover the same Hamiltonian $H$. But, the actual utility of introducing the state $y$ is that it allows us to rewrite the integral expressed in the averaged Hamiltonian gradient condition as a terminal value of an adjoint vector. This makes it easier to take into account in the shooting function. Here is the justification of this point. First, we define $p_{y}$ as the solution to the system
 
 ```math
     \left\{\begin{array}{l}
      \dot{p}_{y}(t) = - \nabla_y \tilde{H}(x^*(t),u^*_k,y(t),p(t)), \quad
      \text{for a.e. } t\in [\tau^*_{k-1}, \tau^*_k],  \\
-    {p}_{y}(\tau^*_{k-1}) = 0_{\R^n}.
+    {p}_{y}(\tau^*_{k-1}) = 0_{\mathbf{R}^n}.
     \end{array}
     \right.
 ```

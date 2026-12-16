@@ -12,16 +12,16 @@ This example extends the previous Zermelo navigation problem to the case of **mu
         \dot{x}_1(t) = x_2(t) + \cos(u(t)), \; \text{for a.e. } t\in [0,8],\\[0.5em]
         \dot{x}_2(t) = \sin(u(t)),  \; \text{for a.e. } t\in [0,8], \\[0.5em]
         u(t) \in [-\frac{\pi}{2}, \frac{\pi}{2}], \; \text{for a.e. } t\in [0,8], \\[0.5em]
-        x(0) = 0_{\mathbb{R}^2}, \quad x_2(8) = 4,\\[0.5em]
-        \{x \in \mathbb{R}^2 \mid 5 < x_1 < 10 \} \text{ and } \{x \in \mathbb{R}^2 \mid 20 < x_1 < 25 \} \text{ are loss control regions.}
+        x(0) = 0_{\mathbf{R}^2}, \quad x_2(8) = 4,\\[0.5em]
+        \{x \in \mathbf{R}^2 \mid 5 < x_1 < 10 \} \text{ and } \{x \in \mathbf{R}^2 \mid 20 < x_1 < 25 \} \text{ are loss control regions.}
     \end{array}
     \right.
 ```
 
-The partition of $\mathbb{R}^2$ consists of:
+The partition of $\mathbf{R}^2$ consists of:
 
-- **Control regions**: $X_1 = \{x \in \mathbb{R}^2 \mid x_1 < 5\}$, $X_3 = \{x \in \mathbb{R}^2 \mid 10 < x_1 < 20\}$, and $X_5 = \{x \in \mathbb{R}^2 \mid x_1 > 25\}$
-- **Loss control regions**: $X_2 = \{x \in \mathbb{R}^2 \mid 5 < x_1 < 10\}$ and $X_4 = \{x \in \mathbb{R}^2 \mid 20 < x_1 < 25\}$
+- **Control regions**: $X_1 = \{x \in \mathbf{R}^2 \mid x_1 < 5\}$, $X_3 = \{x \in \mathbf{R}^2 \mid 10 < x_1 < 20\}$, and $X_5 = \{x \in \mathbf{R}^2 \mid x_1 > 25\}$
+- **Loss control regions**: $X_2 = \{x \in \mathbf{R}^2 \mid 5 < x_1 < 10\}$ and $X_4 = \{x \in \mathbf{R}^2 \mid 20 < x_1 < 25\}$
 
 ## Reformulation for the direct method
 
@@ -34,8 +34,8 @@ The partition of $\mathbb{R}^2$ consists of:
         \dot{x}_2(t) =  f_{C}(x(t)) \sin(u(t))+f_{NC}(x(t)) \sin(\lambda(t)),  \; \text{for a.e. } t\in [0,8], \\[0.5em]
         \dot{\lambda}(t) = f_{C}(x(t))v(t),  \; \text{for a.e. } t\in [0,8], \\[0.5em]
         u(t)\in [-\frac{\pi}{2}, \frac{\pi}{2}] , \; \text{for a.e. } t\in [0,8], \\[0.5em]
-        x(0) = 0_{\mathbb{R}^2}, \quad x_2(8) = 4,\\[0.5em]
-        \{x \in \mathbb{R}^2 \mid 5 < x_1 < 10 \} \text{ and } \{x \in \mathbb{R}^2 \mid 20 < x_1 < 25 \} \text{ are loss control regions.}
+        x(0) = 0_{\mathbf{R}^2}, \quad x_2(8) = 4,\\[0.5em]
+        \{x \in \mathbf{R}^2 \mid 5 < x_1 < 10 \} \text{ and } \{x \in \mathbf{R}^2 \mid 20 < x_1 < 25 \} \text{ are loss control regions.}
     \end{array}
     \right.
 ```
@@ -323,39 +323,36 @@ println("p1(t4+) - p1(t4-) = ", j44)
 ```
 
 ```@example main
+# Times (every 0.1, and both ends), state and costate of an arc. Only the first two
+# components are kept: the flow of a loss control region also carries λ and y.
+function arc(flow, ta, tb, xa, pa)
+    ts = unique([ta:0.1:tb; tb])
+    sol = flow(ts, xa, pa)
+    zs = sol.(ts)              # pairs (x, p)
+    return ts, [x[1:2] for (x, p) in zs], [p[1:2] for (x, p) in zs]
+end
+nothing # hide
+```
+
+```@example main
 qa0 = 0 
 qb0 = 0
 qy0 = 0
 qz0 = 0
 
-ode_sol = fc((t0, ss1), x0, qq0, saveat=0.1) 
-ttt1    = ode_sol.t ;
-yy1     = [ ode_sol[1:2, j] for j in 1:size(ttt1, 1) ] 
-qq1     = [ ode_sol[3:4, j] for j in 1:size(ttt1, 1) ] 
+ttt1, yy1, qq1 = arc(fc, t0, ss1, x0, qq0)
 vv1     = u11.(yy1, qq1)  
 
-ode_sol = fcl((ss1, ss2), [yy1[end] ; bb1 ; 0.0], [qq1[end] - [ j11, 0.]; qa0 ; qy0], saveat=0.1)
-ttt2    = ode_sol.t
-yy2     = [ ode_sol[1:2, j] for j in 1:size(ttt2, 1) ]
-qq2     = [ ode_sol[5:6, j] for j in 1:size(ttt2, 1) ]
+ttt2, yy2, qq2 = arc(fcl, ss1, ss2, [yy1[end] ; bb1 ; 0.0], [qq1[end] - [ j11, 0.]; qa0 ; qy0])
 vv2     = bb1.*ones(length(ttt2)) 
 
-ode_sol = fc((ss2, ss3), yy2[end],  qq2[end] - [j22, 0.], saveat=0.1)
-ttt3    = ode_sol.t
-yy3     = [ ode_sol[1:2, j] for j in 1:size(ttt3, 1) ]
-qq3     = [ ode_sol[3:4, j] for j in 1:size(ttt3, 1) ] 
+ttt3, yy3, qq3 = arc(fc, ss2, ss3, yy2[end],  qq2[end] - [j22, 0.])
 vv3     = u11.(yy3, qq3)
 
-ode_sol = fcl((ss3, ss4), [yy3[end] ; b2 ; 0.0], [qq3[end] - [j33, 0.]; qb0 ; qz0], saveat=0.1)
-ttt4    = ode_sol.t
-yy4     = [ ode_sol[1:2, j] for j in 1:size(ttt4, 1) ]
-qq4     = [ ode_sol[5:6, j] for j in 1:size(ttt4, 1) ] 
+ttt4, yy4, qq4 = arc(fcl, ss3, ss4, [yy3[end] ; b2 ; 0.0], [qq3[end] - [j33, 0.]; qb0 ; qz0])
 vv4     = bb2.*ones(length(ttt4)) 
 
-ode_sol = fc((ss4, tf), yy4[end], qq4[end]- [j44, 0.], saveat=0.1)
-ttt5 = ode_sol.t
-yy5 = [ ode_sol[1:2, j] for j in 1:size(ttt5, 1) ]
-qq5 = [ ode_sol[3:4, j] for j in 1:size(ttt5, 1) ] 
+ttt5, yy5, qq5 = arc(fc, ss4, tf, yy4[end], qq4[end]- [j44, 0.])
 vv5 = u11.(yy5, qq5)  
 
 ttt = [ ttt1 ; ttt2 ; ttt3 ; ttt4 ; ttt5]

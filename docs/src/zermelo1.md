@@ -11,16 +11,16 @@ This example illustrates a Zermelo-type navigation problem with a single loss co
         \dot{x}_1(t) = x_2(t) + \cos(u(t)), \; \text{for a.e. } t\in [0,8],\\[0.5em]
         \dot{x}_2(t) = \sin(u(t)),  \; \text{for a.e. } t\in [0,8], \\[0.5em]
         u(t) \in [-\frac{\pi}{2}, \frac{\pi}{2}], \; \text{for a.e. } t\in [0,8], \\[0.5em]
-        x(0) = 0_{\mathbb{R}^2}, \quad x_2(8) = 4,\\[0.5em]
-        \{x \in \mathbb{R}^2 \mid 0.5 < x_2 < 3.5 \} \text{ is a loss control region.}
+        x(0) = 0_{\mathbf{R}^2}, \quad x_2(8) = 4,\\[0.5em]
+        \{x \in \mathbf{R}^2 \mid 0.5 < x_2 < 3.5 \} \text{ is a loss control region.}
     \end{array}
     \right.
 ```
 
-The partition of $\mathbb{R}^2$ consists of:
+The partition of $\mathbf{R}^2$ consists of:
 
-- **Control regions**: $X_1 = \{x \in \mathbb{R}^2 \mid x_2 < 0.5\}$ and $X_3 = \{x \in \mathbb{R}^2 \mid x_2 > 3.5\}$ (where control can change at any time)
-- **Loss control region**: $X_2 = \{x \in \mathbb{R}^2 \mid 0.5 < x_2 < 3.5\}$ (where control must remain constant)
+- **Control regions**: $X_1 = \{x \in \mathbf{R}^2 \mid x_2 < 0.5\}$ and $X_3 = \{x \in \mathbf{R}^2 \mid x_2 > 3.5\}$ (where control can change at any time)
+- **Loss control region**: $X_2 = \{x \in \mathbf{R}^2 \mid 0.5 < x_2 < 3.5\}$ (where control must remain constant)
 
 ## Reformulation for the direct method
 
@@ -33,8 +33,8 @@ The partition of $\mathbb{R}^2$ consists of:
         \dot{\lambda}(t) = f_{C}(x(t))v^2(t),  \; \text{for a.e. } t\in [0,8], \\[0.5em]
 
         u(t) \in [-\frac{\pi}{2}, \frac{\pi}{2}], \; \text{for a.e. } t\in [0,8], \\[0.5em]
-        x(0) = 0_{\mathbb{R}^2}, \quad x_2(8) = 4,\\[0.5em]
-        \{x \in \mathbb{R}^2 \mid 0.5 < x_2 < 3.5 \} \text{ is a loss control region.}
+        x(0) = 0_{\mathbf{R}^2}, \quad x_2(8) = 4,\\[0.5em]
+        \{x \in \mathbf{R}^2 \mid 0.5 < x_2 < 3.5 \} \text{ is a loss control region.}
     \end{array}
     \right.
 ```
@@ -265,25 +265,28 @@ println("p2(t2+) - p2(t2-) = ", jmp22)
 ```
 
 ```@example main
-ode_sol = fc((t0, tt1), x0, pp0, saveat=0.1) 
-ttt1 = ode_sol.t 
-xx1 = [ ode_sol[1:2, j] for j in 1:size(ttt1, 1) ] 
-pp1 = [ ode_sol[3:4, j] for j in 1:size(ttt1, 1) ] 
+# Times (every 0.1, and both ends), state and costate of an arc. Only the first two
+# components are kept: the flow of a loss control region also carries λ and y.
+function arc(flow, ta, tb, xa, pa)
+    ts = unique([ta:0.1:tb; tb])
+    sol = flow(ts, xa, pa)
+    zs = sol.(ts)              # pairs (x, p)
+    return ts, [x[1:2] for (x, p) in zs], [p[1:2] for (x, p) in zs]
+end
+nothing # hide
+```
+
+```@example main
+ttt1, xx1, pp1 = arc(fc, t0, tt1, x0, pp0)
 uu1 = u11.(xx1, pp1)  
 
 pλ0 = 0. 
 py0 = 0.
 
-ode_sol = fcl((tt1, tt2), [xx1[end] ; aa ; 0.0], [pp1[end] - [0. , jmp11]; pλ0 ; py0], saveat=0.1)
-ttt2 = ode_sol.t
-xx2 = [ ode_sol[1:2, j] for j in 1:size(ttt2, 1) ]
-pp2 = [ ode_sol[5:6, j] for j in 1:size(ttt2, 1) ]
+ttt2, xx2, pp2 = arc(fcl, tt1, tt2, [xx1[end] ; aa ; 0.0], [pp1[end] - [0. , jmp11]; pλ0 ; py0])
 uu2 = a.*ones(length(ttt2)) ;
 
-ode_sol = fc((tt2, tf), xx2[end], pp2[end] - [0. , jmp22], saveat=0.1)
-ttt3 = ode_sol.t
-xx3 = [ ode_sol[1:2, j] for j in 1:size(ttt3, 1) ]
-pp3 = [ ode_sol[3:4, j] for j in 1:size(ttt3, 1) ] 
+ttt3, xx3, pp3 = arc(fc, tt2, tf, xx2[end], pp2[end] - [0. , jmp22])
 uu3 = u11.(xx3, pp3) 
 
 tsol = [ ttt1 ; ttt2 ; ttt3 ]
