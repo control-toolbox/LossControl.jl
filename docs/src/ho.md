@@ -19,10 +19,10 @@ The main challenge here is that the trajectory spirals in a finite number of tim
     \right.
 ```
 
-The partition of $\mathbb{R}^2$ consists of:
+The partition of $\mathbf{R}^2$ consists of:
 
-- **Control region**: $X_1 = \{x \in \mathbb{R}^2 \mid x_2 > 0\}$ (where control can change at any time)
-- **Loss control region**: $X_2 = \{x \in \mathbb{R}^2 \mid x_2 < 0\}$ (where control must remain constant)
+- **Control region**: $X_1 = \{x \in \mathbf{R}^2 \mid x_2 > 0\}$ (where control can change at any time)
+- **Loss control region**: $X_2 = \{x \in \mathbf{R}^2 \mid x_2 < 0\}$ (where control must remain constant)
 
 Note that the final time $T$ is free in this problem, which can be handled using standard augmentation techniques.
 
@@ -95,12 +95,12 @@ nothing # hide
 sol = (
     state    = t -> [0.1, 0.1, 1],
     control  = [-1, 0],
-    variable = 15,
+    variable = 10,
 )
 
-for N in [50, 100, 500, 1000] 
+for N in [100, 200, 1000] 
     global sol = solve(ocp, :collocation, :adnlp, :ipopt;
-        scheme=:gauss_legendre_3,
+        scheme=:midpoint,
         grid_size=N,
         init=sol,
         tol=1e-8,
@@ -175,7 +175,9 @@ println("Fourth crossing/final time: ", t4)
 
 ```@example main
 d = diff(u.(tt))
-tstar = tt[findfirst(abs.(d) .> 0.9)[]]
+# largest jump of the control strictly between the second and third crossing times
+inside = findall(t -> t2 + 0.1 < t < t3 - 0.1, tt[1:end-1])
+tstar = tt[inside[argmax(abs.(d[inside]))]]
 println("the switching time: ", tstar)
 ```
 
@@ -203,7 +205,7 @@ Based on the direct method results, we deduce that the optimal solution $(x^*, u
 1. **Three consecutive bang arcs**: the control switches from $-1$ to $+1$ at the first crossing time $\tau_1^*$, then from $+1$ to $-1$ at a switching time $\sigma^* \in (\tau_2^*, \tau_3^*)$
 2. **One constant arc**: from $-1$ to a constant value in $(-1,1)$ at the crossing time $\tau_3^*$
 
-An important observation is that an **extremal value** ($u_1^* = 1$) is possible when visiting a loss control region, which must satisfy the averaged Hamiltonian gradient condition (as an inequality). However, for the second visit, the interior value $u_2^* \approx 0.89$ requires an additional equation in the shooting function.
+An important observation is that an **extremal value** ($u_1^* = 1$) is possible when visiting a loss control region, which must satisfy the averaged Hamiltonian gradient condition (as an inequality). However, for the second visit, the interior value $u_2^* \approx 0.82$ requires an additional equation in the shooting function.
 
 ```@example main
 using NonlinearSolve  
@@ -314,34 +316,31 @@ nothing # hide
 ```
 
 ```@example main
-ode_sol = fm((t0, tt1), x0, pp0, saveat=0.1) 
-ttt1    = ode_sol.t
-xx1     = [ ode_sol[1:2, j] for j in 1:size(ttt1, 1) ] 
-pp1     = [ ode_sol[3:4, j] for j in 1:size(ttt1, 1) ] 
+# Times (every 0.1, and both ends), state and costate of an arc. Only the first two
+# components are kept: the flow of a loss control region also carries λ and y.
+function arc(flow, ta, tb, xa, pa)
+    ts = unique([ta:0.1:tb; tb])
+    sol = flow(ts, xa, pa)
+    zs = sol.(ts)              # pairs (x, p)
+    return ts, [x[1:2] for (x, p) in zs], [p[1:2] for (x, p) in zs]
+end
+nothing # hide
+```
+
+```@example main
+ttt1, xx1, pp1 = arc(fm, t0, tt1, x0, pp0)
 uu1     = um.(xx1, pp1)
 
-ode_sol = fp((tt1, tt2), xx1[end], pp1[end] - [0, jmp1], saveat=0.1) 
-ttt2    = ode_sol.t
-xx2     = [ ode_sol[1:2, j] for j in 1:size(ttt2, 1) ] 
-pp2     = [ ode_sol[3:4, j] for j in 1:size(ttt2, 1) ] 
+ttt2, xx2, pp2 = arc(fp, tt1, tt2, xx1[end], pp1[end] - [0, jmp1])
 uu2     = up.(xx2, pp2)  
 
-ode_sol = fp((tt2, ttstar), xx2[end], pp2[end] , saveat=0.1) 
-ttt3    = ode_sol.t
-xx3     = [ ode_sol[1:2, j] for j in 1:size(ttt3, 1) ] 
-pp3     = [ ode_sol[3:4, j] for j in 1:size(ttt3, 1) ] 
+ttt3, xx3, pp3 = arc(fp, tt2, ttstar, xx2[end], pp2[end])
 uu3     = up.(xx3, pp3)  
 
-ode_sol = fm((ttstar, tt3), xx3[end], pp3[end], saveat=0.1) 
-ttt4    = ode_sol.t
-xx4     = [ ode_sol[1:2, j] for j in 1:size(ttt4, 1) ] 
-pp4     = [ ode_sol[3:4, j] for j in 1:size(ttt4, 1) ] 
+ttt4, xx4, pp4 = arc(fm, ttstar, tt3, xx3[end], pp3[end])
 uu4     = um.(xx4, pp4)  
 
-ode_sol = fcl((tt3, T1), [xx4[end] ; b11 ; 0], [pp4[end] - [0, jmp2]; 0 ; 0], saveat=0.1)
-ttt5    = ode_sol.t
-xx5     = [ ode_sol[1:2, j] for j in 1:size(ttt5, 1) ]
-pp5     = [ ode_sol[5:6, j] for j in 1:size(ttt5, 1) ] 
+ttt5, xx5, pp5 = arc(fcl, tt3, T1, [xx4[end] ; b11 ; 0], [pp4[end] - [0, jmp2]; 0 ; 0])
 uu5     = b11.*ones(length(ttt5))
 nothing # hide
 ```
