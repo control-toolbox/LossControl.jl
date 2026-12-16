@@ -18,8 +18,3 @@ jobs:
          github.event.label.name == 'run documentation' ||
          github.event.label.name == 'documentation push preview'))
     uses: control-toolbox/CTActions/.github/workflows/documentation.yml@main
-    with:
-      # OptimalControl v3 is not in General yet
-      use_ct_registry: true
-    secrets:
-      SSH_KEY: ${{ secrets.SSH_KEY }}
